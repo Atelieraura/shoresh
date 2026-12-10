@@ -205,6 +205,7 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
   private speedStart = 0;
 
   componentDidMount(): void {
+    document.addEventListener("keydown", this.onKey);
     const [mode, id] = this.props.spec;
     const spec = mode === "lesson" && id ? { mode: "lesson" as const, lessonId: id } : mode === "gate" && id ? { mode: "gate" as const, level: id as LevelId } : mode === "speed" ? { mode: "speed" as const } : { mode: "review" as const };
     if (!store.canStart(spec)) { router.go("/", true); return; }
@@ -219,7 +220,12 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
       }, 200);
     }
   }
-  componentWillUnmount(): void { if (this.timer !== null) window.clearInterval(this.timer); }
+  private onKey = (e: KeyboardEvent): void => {
+    if (e.key !== "Enter" || !this.state.answered || this.speed) return;
+    if ((e.target as HTMLElement | null)?.closest?.("button, a")) return;
+    this.next();
+  };
+  componentWillUnmount(): void { if (this.timer !== null) window.clearInterval(this.timer); document.removeEventListener("keydown", this.onKey); }
 
   private get speed(): boolean { return this.state.session?.mode === "speed"; }
 
@@ -288,7 +294,7 @@ export class Play extends Component<{ spec: string[] }, PlayState> {
           <div className="sheet-head"><Icon name={v === "wrong" ? "close" : "check"} /><b>{v === "correct" ? "Correct!" : v === "near" ? "Almost" : "Not quite"}</b>{st && <Speak small text={st} />}{a.xp > 0 && <span className="chip num">+{a.xp}</span>}{a.combo >= 3 && <span className="chip">{a.combo} in a row</span>}</div>
           {v !== "correct" && <div className="sheet-body"><span className="hint">Correct answer</span>{shown}</div>}
           {a.outcome.notes.filter(Boolean).map((n, i) => <p key={i} className="hint"><Mix text={n} /></p>)}
-          <button className="btn primary" autoFocus onClick={this.next}>Continue</button>
+          <button className="btn primary" onClick={this.next}>Continue</button>
         </div>
       </div>
     );
