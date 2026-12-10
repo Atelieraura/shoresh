@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from "react";
+import { Component, Fragment, type ReactNode } from "react";
 import { LEVEL_INFO } from "../content/Library.ts";
 import { Hebrew } from "../core/Hebrew.ts";
 import type { LevelId } from "../core/types.ts";
@@ -129,8 +129,15 @@ class MatchView extends Component<ViewProps<MatchExercise>, { left: string | nul
       <div className="stack">
         <p className="instruction">Match each Hebrew item to its meaning</p>
         <div className="match">
-          <div className="col">{ex.leftOrder.map((id) => <button key={id} disabled={done.includes(id)} className={"opt" + (left === id ? " sel" : "") + (done.includes(id) ? " gone" : "")} onClick={() => this.setState({ left: id })}><Text face="he" text={by.get(id)!.he} big /></button>)}</div>
-          <div className="col">{ex.rightOrder.map((id) => <button key={id} disabled={done.includes(id)} className={"opt" + (done.includes(id) ? " gone" : "") + (shake === id ? " shake" : "")} onClick={() => this.pickRight(id)}><span className="en small-text">{by.get(id)!.label}</span></button>)}</div>
+          {ex.leftOrder.map((leftId, i) => {
+            const rightId = ex.rightOrder[i] as string;
+            return (
+              <Fragment key={leftId + rightId}>
+                <button disabled={done.includes(leftId)} className={"opt" + (left === leftId ? " sel" : "") + (done.includes(leftId) ? " gone" : "")} onClick={() => this.setState({ left: leftId })}><Text face="he" text={by.get(leftId)!.he} big /></button>
+                <button disabled={done.includes(rightId)} className={"opt" + (done.includes(rightId) ? " gone" : "") + (shake === rightId ? " shake" : "")} onClick={() => this.pickRight(rightId)}><span className="en small-text">{by.get(rightId)!.label}</span></button>
+              </Fragment>
+            );
+          })}
         </div>
       </div>
     );

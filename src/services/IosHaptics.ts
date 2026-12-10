@@ -1,9 +1,13 @@
 /**
- * iPhone haptics. Safari has no Vibration API; the only Taptic hook is a native
- * <input type="checkbox" switch>, which ticks when a finger lands on it. Since iOS 26.5 a
- * script-made click on such a switch no longer ticks, so every tappable control gets an
- * invisible switch laid over it: the tap lands on the switch (haptic) and is forwarded
- * to the real control.
+ * iPhone haptics. Safari has no Vibration API; the only Taptic hook is a native <input type="checkbox" switch>, which
+ * ticks when the user's own tap toggles it. Since iOS 26.5 a script-made click on such a switch no longer ticks.
+ *
+ * Why taps used to lock up: the old overlay was the switch itself, laid over each control. WebKit marks a touch that
+ * starts on a native switch as handled (it tracks the finger to drag the thumb), so the touch could not scroll, a tap
+ * that drifted a few pixels became a thumb drag with no click, and the gesture state could stay stuck, leaving the tab
+ * bar and the page unresponsive. The fix: the overlay is now a plain transparent <label> that wraps a hidden switch.
+ * A label has no touch handling of its own, so scrolling and taps behave normally; iOS turns a tap into a trusted
+ * click on the label, which activates the switch (the haptic) and bubbles to the real control as its normal click.
  */
 const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
 export const isIOS =
@@ -35,42 +39,43 @@ export function iosFallbackTick(): void {
 
 const HOSTS = "button, a[href]";
 const SKIP = "[data-no-hx]";
-/**
- * A finger that lands on a native switch is owned by the switch, so it cannot start a scroll. Overlays therefore go
- * only on controls that sit still: the tab bar, sheets, the feedback bar, the play header and footer, and answer
- * items inside a session. Controls on scrolling pages (the path, settings) keep a script tick instead.
- */
-const PINNED = ".tabbar, .sheet, .play-top";
-const PLAY_ITEMS = ".play .opt, .play .tile, .play .key, .play .btn";
+
+const isOff = (host: HTMLElement): boolean => (host as HTMLButtonElement).disabled === true || host.getAttribute("aria-disabled") === "true";
 
 export function mountIosHaptics(): void {
   if (typeof document === "undefined" || !isIOS || "vibrate" in navigator) return;
   // Controls without an overlay still get the script tick (iOS 17.4 to 26.4; newer iOS ignores it).
   document.addEventListener("click", (event) => {
     if (document.documentElement.classList.contains("haptics-off")) return;
-    if ((event.target as Element | null)?.closest?.("button, a[href]")) iosFallbackTick();
+    const t = event.target as Element | null;
+    if (t?.closest?.(".hx")) return;
+    if (t?.closest?.("button, a[href]")) iosFallbackTick();
   });
   let queued = false;
   const decorate = (): void => {
     queued = false;
+    // Remove overlays that no longer belong: disabled hosts, and strays whose host is gone.
+    document.querySelectorAll<HTMLElement>(".hx").forEach((o) => {
+      const host = o.parentElement;
+      if (!host || isOff(host)) o.remove();
+    });
     document.querySelectorAll<HTMLElement>(HOSTS).forEach((host) => {
-      if (host.querySelector(":scope > .hx") || host.closest(SKIP)) return;
-      if (!host.closest(PINNED) && !host.matches(PLAY_ITEMS)) return;
-      if ((host as HTMLButtonElement).disabled || host.getAttribute("aria-disabled") === "true") return;
+      if (host.querySelector(":scope > .hx") || host.closest(SKIP) || isOff(host)) return;
       if (getComputedStyle(host).position === "static") host.classList.add("hx-host");
+      const label = document.createElement("label");
+      label.className = "hx";
+      label.setAttribute("aria-hidden", "true");
       const sw = document.createElement("input");
       sw.type = "checkbox";
-      sw.className = "hx";
       sw.tabIndex = -1;
       sw.setAttribute("switch", "");
-      sw.setAttribute("aria-hidden", "true");
+      // The label's own click already reaches the host; stop the switch's follow-up click so the host fires once.
       sw.addEventListener("click", (event) => {
-        event.preventDefault();
         event.stopPropagation();
         lastOverlayTick = Date.now();
-        if (!(host as HTMLButtonElement).disabled) host.click();
       });
-      host.append(sw);
+      label.append(sw);
+      host.append(label);
     });
   };
   const queue = (): void => {
