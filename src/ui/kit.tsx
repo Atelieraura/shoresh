@@ -64,11 +64,11 @@ export class Icon extends PureComponent<{ name: IconName; size?: number; fill?: 
   }
 }
 
-/** Shoresh mark: the gold letter shin over a Star of David with olive roots, on a black tile (icons/logo-mark.webp, from assets/brand). */
+/** Shoresh mark: a tree inside a rounded frame, tekhelet on limestone (icons/logo-mark.svg, built from assets/brand by npm run icons). */
 export class Logo extends PureComponent<{ size?: number }> {
   render(): ReactNode {
     const s = this.props.size ?? 36;
-    return <img className="logo-mark" src={`${import.meta.env.BASE_URL}icons/logo-mark.webp`} width={s} height={s} alt="" aria-hidden="true" decoding="async" draggable={false} />;
+    return <img className="logo-mark" src={`${import.meta.env.BASE_URL}icons/logo-mark.svg`} width={s} height={s} alt="" aria-hidden="true" decoding="async" draggable={false} />;
   }
 }
 
