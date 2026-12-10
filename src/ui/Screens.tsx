@@ -4,6 +4,7 @@ import { LEVEL_INFO } from "../content/Library.ts";
 import { LEVELS, type LevelId, type Note } from "../core/types.ts";
 import { BadgeBook } from "../engine/Badges.ts";
 import { DAILY_GOALS } from "../engine/Rewards.ts";
+import type { VoiceStatus } from "../services/HebrewSpeech.ts";
 import { Hud, Icon, Logo, Mix, Ring, Speak, Text, View, install, router, store } from "./kit.tsx";
 
 function NoteBlock({ note }: { note: Note }): ReactNode {
@@ -177,13 +178,30 @@ export class NoteReader extends View<{ id: string }> {
   }
 }
 
-export class You extends View<object, { code: string; msg: string }> {
-  state = { code: "", msg: "" };
+export class You extends View<object, { code: string; msg: string; voiceMsg: string }> {
+  state = { code: "", msg: "", voiceMsg: "" };
+  private offSpeech: (() => void) | null = null;
+  componentDidMount(): void { super.componentDidMount(); this.offSpeech = store.speech.onChange(() => this.forceUpdate()); }
+  componentWillUnmount(): void { super.componentWillUnmount(); this.offSpeech?.(); }
+  private async testVoice(): Promise<void> {
+    this.setState({ voiceMsg: "Playing..." });
+    const ok = await store.speech.test();
+    this.setState({ voiceMsg: ok ? "Played. If you heard nothing, turn the volume up." : `Could not play audio (${store.speech.lastError || "no voice"}).` });
+  }
+  private static voiceHint(st: VoiceStatus): string {
+    switch (st) {
+      case "ready": return "Hebrew voice found on this device.";
+      case "unknown": return "This browser does not list its voices. Tap Test the voice to check that Hebrew plays.";
+      case "off": return "Sound is off. Turn on Sound effects and voice to hear Hebrew.";
+      case "unsupported": return "This browser cannot speak. Listening exercises are skipped.";
+      default: return "No working Hebrew voice found, so listening exercises are skipped. iPhone: Settings, Accessibility, Spoken Content, Voices, Hebrew. Android: install Speech Services by Google with Hebrew. Windows: add the Hebrew language pack.";
+    }
+  }
   private toggle(k: "sound" | "haptics" | "reduceMotion" | "fade"): void { this.s.update((d) => { d.settings[k] = !d.settings[k]; }); }
   render(): ReactNode {
     const s = this.s, d = s.save, lv = s.level;
     const week = s.weekActivity();
-    const voice = store.speech.available;
+    const vs = store.speech.status;
     return (
       <div className="screen">
         <Hud />
@@ -204,8 +222,9 @@ export class You extends View<object, { code: string; msg: string }> {
           <label className="switch"><span>Haptics</span><input type="checkbox" checked={d.settings.haptics} onChange={() => this.toggle("haptics")} /></label>
           <label className="switch"><span>Fade vowel points as I improve</span><input type="checkbox" checked={d.settings.fade} onChange={() => this.toggle("fade")} /></label>
           <label className="switch"><span>Reduce motion</span><input type="checkbox" checked={d.settings.reduceMotion} onChange={() => this.toggle("reduceMotion")} /></label>
-          <p className="hint">{voice ? "Hebrew voice found on this device." : "No Hebrew voice found. Listening exercises are skipped. On iPhone add one in Settings, Accessibility, Spoken Content, Voices."}</p>
-          {voice && <button className="btn ghost" onClick={() => store.speech.speak("\u05E9\u05B8\u05C1\u05DC\u05D5\u05B9\u05DD")}><Icon name="sound" size={18} /><span>Test the voice</span></button>}
+          <p className="hint">{You.voiceHint(vs)}</p>
+          {vs !== "off" && vs !== "unsupported" && <button className="btn ghost" onClick={() => void this.testVoice()}><Icon name="sound" size={18} /><span>Test the voice</span></button>}
+          {this.state.voiceMsg && <p className="hint" role="status">{this.state.voiceMsg}</p>}
         </section>
         {!install.standalone && (
           <section className="card note"><h3>Install on your home screen</h3>
