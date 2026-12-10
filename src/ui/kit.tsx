@@ -64,18 +64,11 @@ export class Icon extends PureComponent<{ name: IconName; size?: number; fill?: 
   }
 }
 
-/** Shoresh mark: the letter shin (three strokes) standing on its roots. */
+/** Shoresh mark: the gold letter shin over a Star of David with olive roots, on a black tile (icons/logo-mark.webp, from assets/brand). */
 export class Logo extends PureComponent<{ size?: number }> {
   render(): ReactNode {
     const s = this.props.size ?? 36;
-    return (
-      <svg className="icon" width={s} height={s} viewBox="0 0 64 64" aria-hidden="true">
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M16 12v20a16 16 0 0 0 32 0V12M32 12v36" stroke="var(--tekhelet)" strokeWidth="5.5" />
-          <path d="M32 48c-.5 5-4 9-11 10.5M32 48v13M32 48c.5 5 4 9 11 10.5" stroke="var(--olive)" strokeWidth="3.5" />
-        </g>
-      </svg>
-    );
+    return <img className="logo-mark" src={`${import.meta.env.BASE_URL}icons/logo-mark.webp`} width={s} height={s} alt="" aria-hidden="true" decoding="async" draggable={false} />;
   }
 }
 

@@ -1,43 +1,72 @@
-"""Draws the Shoresh app icons (opaque PNGs, as iOS requires) with Pillow. Run: python3 scripts/make-icons.py"""
-from PIL import Image, ImageDraw
-import os
+"""Builds every Shoresh brand raster from the master logo. Run: python3 scripts/make-icons.py (or npm run icons)
 
-STONE, TEKHELET, OLIVE = (243, 237, 224), (43, 76, 155), (98, 121, 58)
+Master: assets/brand/shoresh-logo.png (square, gold shin on a Star of David over black).
+Outputs (all opaque, as iOS requires): public/icons/*, public/favicon.svg, public/og-image.png.
+"""
+from PIL import Image, ImageFilter
+import base64, io, os
 
-def draw(size, scale=1.0):
-    S = 4 * size
-    im = Image.new("RGB", (S, S), STONE)
-    d = ImageDraw.Draw(im)
-    for y in range(S):  # warm limestone gradient with a hint of blue at the top
-        t = 1 - y / S
-        c = tuple(int(STONE[i] * (1 - 0.1 * t) + (170, 190, 230)[i] * 0.1 * t) for i in range(3))
-        d.line([(0, y), (S, y)], fill=c)
-    u = S / 64 * scale
-    o = S * (1 - scale) / 2
-    X = lambda v: o + v * u
-    Y = lambda v: o + v * u
-    import math
-    w = int(5.5 * u)
-    def poly(pts, col, width):
-        P = [(X(x), Y(y)) for x, y in pts]
-        d.line(P, fill=col, width=width, joint="curve")
-        for px, py in (P[0], P[-1]):
-            r = width / 2
-            d.ellipse([px - r, py - r, px + r, py + r], fill=col)
-    # shin: left prong, bowl (lower half circle, centre (32,32), radius 16), right prong
-    bowl = [(32 - 16 * math.cos(math.radians(a)), 32 + 16 * math.sin(math.radians(a))) for a in range(0, 181, 6)]
-    poly([(16, 12), (16, 32)] + bowl[1:-1] + [(48, 32), (48, 12)], TEKHELET, w)
-    poly([(32, 12), (32, 48)], TEKHELET, w)
-    rw = int(3.4 * u)
-    poly([(32, 48), (31.5, 53), (28, 57), (21, 58.5)], OLIVE, rw)   # curved roots
-    poly([(32, 48), (32, 55), (32, 61)], OLIVE, rw)
-    poly([(32, 48), (32.5, 53), (36, 57), (43, 58.5)], OLIVE, rw)
-    return im.resize((size, size), Image.LANCZOS)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MASTER = os.path.join(ROOT, "assets", "brand", "shoresh-logo.png")
+PUB = os.path.join(ROOT, "public")
+ICONS = os.path.join(PUB, "icons")
+CENTER = (627, 592)  # visual centre of the emblem inside the master
+BLACK = (0, 0, 0)
 
-os.makedirs("public/icons", exist_ok=True)
-draw(180, 1.0).save("public/icons/apple-touch-icon.png")
-draw(192, 1.0).save("public/icons/icon-192.png")
-draw(512, 1.0).save("public/icons/icon-512.png")
-draw(512, 0.72).save("public/icons/maskable-512.png")
-draw(32, 1.0).save("public/icons/favicon-32.png")
-print("icons written")
+src = Image.open(MASTER).convert("RGB")
+
+
+def crop(side, center=CENTER):
+    """Square crop of `side` master pixels around the emblem; areas outside the master are black."""
+    cx, cy = center
+    h = side / 2
+    return src.crop((round(cx - h), round(cy - h), round(cx + h), round(cy + h)))
+
+
+def render(size, side, sharpen=False):
+    im = crop(side).resize((size, size), Image.LANCZOS)
+    if sharpen:
+        im = im.filter(ImageFilter.UnsharpMask(radius=0.8, percent=70, threshold=2))
+    return im
+
+
+def save(im, rel, **kw):
+    path = os.path.join(PUB, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path, optimize=True, **kw)
+    print("wrote", rel, im.size)
+
+
+# App icons: emblem fills the tile (iOS and Android round the corners themselves).
+save(render(180, 1080), "icons/apple-touch-icon.png")
+save(render(192, 1080), "icons/icon-192.png")
+save(render(512, 1080), "icons/icon-512.png")
+# Maskable: whole emblem inside the central 80% safe circle, black bleed on every edge.
+save(render(512, 1330), "icons/maskable-512.png")
+# Browser tab icons: tighter crop plus a touch of sharpening so the shin survives at 16px.
+for s in (16, 32, 48):
+    save(render(s, 960, sharpen=True), f"icons/favicon-{s}.png")
+ico = render(256, 960, sharpen=True)
+ico.save(os.path.join(ICONS, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
+print("wrote icons/favicon.ico")
+
+# In-app mark (header, welcome, about): 3x of the largest on-screen size (96px).
+save(render(288, 1080), "icons/logo-mark.webp", quality=92, method=6)
+
+# Vector-wrapped favicon for browsers that prefer SVG: rounded tile around an embedded raster.
+buf = io.BytesIO()
+render(128, 1000, sharpen=True).save(buf, "PNG", optimize=True)
+b64 = base64.b64encode(buf.getvalue()).decode()
+svg = (
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">'
+    '<clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath>'
+    f'<image width="64" height="64" clip-path="url(#r)" xlink:href="data:image/png;base64,{b64}"/></svg>\n'
+)
+with open(os.path.join(PUB, "favicon.svg"), "w") as f:
+    f.write(svg)
+print("wrote favicon.svg", len(svg), "bytes")
+
+# Social share card, 1200x630.
+og = Image.new("RGB", (1200, 630), BLACK)
+og.paste(render(600, 1180), (300, 15))
+save(og, "og-image.png")

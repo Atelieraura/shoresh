@@ -1,8 +1,8 @@
 /* Shoresh service worker: offline app shell with safe updates. Bump VERSION when the strategy changes. */
-const VERSION = "shoresh-v1";
+const VERSION = "shoresh-v2";
 const SCOPE = self.registration.scope;
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll([SCOPE, SCOPE + "index.html", SCOPE + "manifest.webmanifest", SCOPE + "favicon.svg"])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll([SCOPE, SCOPE + "index.html", SCOPE + "manifest.webmanifest", SCOPE + "favicon.svg", SCOPE + "icons/logo-mark.webp"])).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

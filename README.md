@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/brand/shoresh-logo.png" alt="Shoresh logo" width="160" /></p>
+
 # Shoresh
 
 Learn Hebrew from the root. A mobile first PWA for English speakers (React 19, TypeScript, Vite): Alef-Bet, vowel signs, words, grammar, the Hebrew root system, listening with the device's Hebrew voice, spaced review and a speed round. Light theme, offline, installable on the iPhone home screen.
@@ -28,7 +30,7 @@ npm run dev
 npm run verify   # data checks on the course (Node 22.7+)
 npm test
 npm run build
-npm run icons    # regenerate PNG icons (Pillow)
+npm run icons    # rebuild favicons, app icons, in-app mark and share card from assets/brand/shoresh-logo.png (Pillow)
 ```
 
 ## Architecture (domain code is class based)
@@ -41,7 +43,7 @@ npm run icons    # regenerate PNG icons (Pillow)
 
 ## Design: Shoresh
 
-Jerusalem limestone `#f3ede0`, ink `#1d2433`, tekhelet blue `#2b4c9b`, olive `#62793a`, clay and honey accents. Fraunces for display, DM Sans for text, Noto Serif Hebrew for Hebrew. Logo: the letter shin standing on its roots.
+Jerusalem limestone `#f3ede0`, ink `#1d2433`, tekhelet blue `#2b4c9b`, olive `#62793a`, clay and honey accents. Fraunces for display, DM Sans for text, Noto Serif Hebrew for Hebrew. Logo: a gold metallic shin (the first letter of Shoresh) over a Star of David with olive roots and a tekhelet gem, on black. The master is `assets/brand/shoresh-logo.png`; edit it and run `npm run icons` to regenerate every icon.
 
 ## Content notes
 
