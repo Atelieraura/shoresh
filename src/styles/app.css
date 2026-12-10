@@ -160,8 +160,4 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .tabbar { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-b) + 10px); width: min(calc(100% - 28px), 492px); height: var(--tab-h); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px; border-radius: 26px; background: rgba(255, 250, 240, 0.94); border: 1.5px solid var(--stone-3); box-shadow: 0 10px 30px rgba(60, 48, 20, 0.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 20px; color: var(--ink-3); font-size: 0.72rem; font-weight: 700; line-height: 1.2; min-width: 0; text-decoration: none; }
 .tab.on { color: var(--tekhelet); background: var(--tekhelet-soft); }
-.hx-host { position: relative; }
-.hx { position: absolute; inset: 0; z-index: 3; display: block; margin: 0; padding: 0; border-radius: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.hx input { position: absolute; width: 1px; height: 1px; opacity: 0; visibility: hidden; pointer-events: none; }
-.haptics-off .hx { display: none; }
 @media (max-width: 360px) { .letters { grid-template-columns: repeat(5, minmax(0, 1fr)); } .display { font-size: 2.6rem; } }
