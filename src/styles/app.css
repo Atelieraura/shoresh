@@ -15,6 +15,8 @@
 }
 @media (display-mode: standalone) { :root { --top: max(var(--safe-t), 20px); } }
 html, body, #root { min-height: 100%; background: var(--stone); }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; overflow-x: hidden; }
+body { overflow-x: hidden; }
 body { font-family: var(--body); font-size: 16px; line-height: 1.6; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; touch-action: manipulation; }
@@ -121,7 +123,7 @@ h1, h2, h3 { line-height: 1.25; } h2 { font-size: 1.2rem; font-weight: 700; } h3
 .match .opt { min-height: 72px; min-width: 0; overflow-wrap: anywhere; } .match .opt .he.big { font-size: 2.2rem; line-height: 1.25; } .match .opt .small-text { font-size: 1.05rem; line-height: 1.3; }
 .field { width: 100%; padding: 14px; border: 1.5px solid var(--line-2); border-radius: var(--r); background: #fff; font-size: 1.2rem; line-height: 1.5; text-align: start; }
 .field.he-field { font-family: var(--hebrew); font-size: 1.8rem; min-height: 64px; }
-.field.code { font-family: var(--body); font-size: 0.95rem; min-height: 96px; resize: vertical; }
+.field.code { font-family: var(--body); font-size: 1rem; min-height: 96px; resize: vertical; }
 .field::placeholder { color: var(--ink-3); opacity: 1; font-family: var(--body); font-size: 1rem; }
 .keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } .key { min-width: 40px; height: 48px; padding: 0 6px; border: 1.5px solid var(--stone-3); border-bottom-width: 3px; border-radius: 12px; background: var(--card); font-size: 1.35rem; line-height: 1; } .key.he { line-height: 1; } .key.wide { min-width: 60px; font-family: var(--body); }
 .row-tiles { display: flex; flex-wrap: wrap; gap: 8px; min-height: 66px; padding: 8px; border-radius: var(--r); } .row-tiles.answer { border: 1.5px dashed var(--line-2); align-items: center; }
@@ -161,3 +163,8 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 20px; color: var(--ink-3); font-size: 0.72rem; font-weight: 700; line-height: 1.2; min-width: 0; text-decoration: none; }
 .tab.on { color: var(--tekhelet); background: var(--tekhelet-soft); }
 @media (max-width: 360px) { .letters { grid-template-columns: repeat(5, minmax(0, 1fr)); } .display { font-size: 2.6rem; } }
+
+/* iOS haptic overlay: a real, full-size, invisible native switch on top of each button (see IosHaptics.ts). */
+.ios button, .ios a[href] { position: relative; }
+.ios .hx { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; z-index: 3; border-radius: inherit; -webkit-appearance: none; appearance: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.haptics-off .hx, .hx-dead .hx { display: none; }
