@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Shoresh: learn Hebrew from the root",
+  "short_name": "Shoresh",
+  "description": "Learn Hebrew from the Alef-Bet to real reading, with roots, listening and spaced review.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3ede0",
+  "theme_color": "#f3ede0",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [{ "name": "Speed round", "url": "./#/play/speed", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }]
+}
