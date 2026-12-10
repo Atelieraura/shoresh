@@ -1,5 +1,5 @@
 /* Shoresh service worker: offline app shell with safe updates. Bump VERSION when the strategy changes. */
-const VERSION = "shoresh-v4";
+const VERSION = "shoresh-v5";
 const SCOPE = self.registration.scope;
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll([SCOPE, SCOPE + "index.html", SCOPE + "manifest.webmanifest", SCOPE + "favicon.svg", SCOPE + "icons/logo-mark.svg"])).then(() => self.skipWaiting()));
