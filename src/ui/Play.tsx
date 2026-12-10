@@ -52,13 +52,19 @@ class ChoiceView extends Component<ViewProps<ChoiceExercise>> {
 }
 
 class ListenView extends Component<ViewProps<ListenExercise>> {
-  componentDidMount(): void { window.setTimeout(() => store.speech.speak(this.props.ex.say), 250); }
+  private off: (() => void) | null = null;
+  private timer = 0;
+  componentDidMount(): void {
+    this.off = store.speech.onChange(() => this.forceUpdate());
+    this.timer = window.setTimeout(() => { void store.speech.speak(this.props.ex.say); }, 250);
+  }
+  componentWillUnmount(): void { window.clearTimeout(this.timer); this.off?.(); }
   render(): ReactNode {
     const { ex, locked, picked, onAnswer } = this.props;
     return (
       <div className="stack">
         <p className="instruction">Listen, then pick what you heard</p>
-        <div className="card prompt listen"><Speak text={ex.say} /><Speak text={ex.say} slow />{!store.speech.available && <p className="hint">No Hebrew voice on this device.</p>}</div>
+        <div className="card prompt listen"><Speak text={ex.say} /><Speak text={ex.say} slow />{!store.speech.available && <><Text face="he" text={ex.say} big /><p className="hint">Audio is not available on this device. The word is shown instead.</p></>}</div>
         <div className={"opts " + (ex.optionFace === "en" ? "list" : "grid")}>
           {ex.options.map((o) => {
             const st = locked ? (o.id === ex.answerId ? " right" : o.id === picked ? " miss" : " dim") : "";
