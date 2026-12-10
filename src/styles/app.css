@@ -22,7 +22,7 @@ button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--tekhelet); outline-offset: 2px; }
 ::selection { background: rgba(43, 76, 155, 0.22); }
 svg.icon { display: block; flex: none; }
-.logo-mark { display: block; flex: none; border-radius: 22%; background: #000; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 4px 14px rgba(29, 36, 51, 0.22); -webkit-user-drag: none; user-select: none; }
+.logo-mark { display: block; flex: none; border-radius: 22%; background: transparent; box-shadow: 0 4px 14px rgba(29, 36, 51, 0.16); -webkit-user-drag: none; user-select: none; }
 
 .app { position: relative; min-height: 100dvh; }
 .backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }

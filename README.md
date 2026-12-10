@@ -30,7 +30,7 @@ npm run dev
 npm run verify   # data checks on the course (Node 22.7+)
 npm test
 npm run build
-npm run icons    # rebuild favicons, app icons, in-app mark and share card from assets/brand/shoresh-logo.png (Pillow)
+npm run icons    # rebuild favicons, app icons, in-app mark and share card from assets/brand/shoresh-logo.svg (needs rsvg-convert or cairosvg)
 ```
 
 ## Architecture (domain code is class based)
@@ -43,7 +43,7 @@ npm run icons    # rebuild favicons, app icons, in-app mark and share card from 
 
 ## Design: Shoresh
 
-Jerusalem limestone `#f3ede0`, ink `#1d2433`, tekhelet blue `#2b4c9b`, olive `#62793a`, clay and honey accents. Fraunces for display, DM Sans for text, Noto Serif Hebrew for Hebrew. Logo: a gold metallic shin (the first letter of Shoresh) over a Star of David with olive roots and a tekhelet gem, on black. The master is `assets/brand/shoresh-logo.png`; edit it and run `npm run icons` to regenerate every icon.
+Jerusalem limestone `#f3ede0`, ink `#1d2433`, tekhelet blue `#2b4c9b`, olive `#62793a`, clay and honey accents. Fraunces for display, DM Sans for text, Noto Serif Hebrew for Hebrew. Logo: a bare tree inside a rounded frame, its trunk flaring into the frame like roots, drawn symmetrically in tekhelet on limestone. The master is `assets/brand/shoresh-logo.svg`; edit it and run `npm run icons` to regenerate every icon.
 
 ## Content notes
 
